@@ -6,6 +6,8 @@ import torch.nn.functional as F
 
 from create_dataset import train_dataset, train_loader
 
+from device import device
+
 class EncoderBlock(nn.Module):
     def __init__(self, in_channels, out_channels):
         super().__init__()

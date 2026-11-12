@@ -1,0 +1,5 @@
+docu/
+models/
+data/
+src/__pycache__/
+.vscode/

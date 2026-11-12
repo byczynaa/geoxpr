@@ -8,7 +8,7 @@ import torch.optim as optim
 from create_dataset import train_dataset, train_loader
 from model import UNet
 
-
+from device import device
 
 
 def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
@@ -18,7 +18,7 @@ def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
 
         for image, mask in train_loader:
             out = model(image)
-            loss = loss_fn(out, mask)
+            loss = loss_fn(out, mask)       
 
             optimizer.zero_grad()
             loss.backward()
@@ -37,4 +37,5 @@ def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
                 epoch_duration))
 
 model = UNet()
-optimizer = optim.A
+optimizer = optim.adamw.AdamW(model.parameters(), lr=0.1)
+# loss_fn = nn.BCEWithLogitsLoss() + nn.
