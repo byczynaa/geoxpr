@@ -5,10 +5,10 @@ import torch
 import torch.nn as nn
 import torch.optim as optim 
 
-from create_dataset import train_dataset, train_loader
-from model import UNet
+from data.dataset import train_dataset, train_loader
+from models.unet import UNet
 
-from device import device
+from configs.device import device
 
 
 def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
