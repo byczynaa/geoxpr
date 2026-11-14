@@ -9,6 +9,9 @@ from data.dataset import train_dataset, train_loader
 from models.unet import UNet
 
 from configs.device import device
+from configs.config import load_config
+
+config = load_config()
 
 
 def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):

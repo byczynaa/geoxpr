@@ -3,3 +3,4 @@ model:
   in_channels: 3
   out_classes: 1
   features: [32, 64, 128, 256, 512]
+
