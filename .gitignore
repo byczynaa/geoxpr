@@ -1,4 +1,5 @@
-docu/
-src/__pycache__/
-data/
 .vscode/
+docu/
+dataRaw/
+modelsRaw/
+src/__pycache__/
