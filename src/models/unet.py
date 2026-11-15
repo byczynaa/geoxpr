@@ -4,9 +4,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from data.dataset import train_dataset, train_loader
-
-from configs.device import device
 from configs.config import load_config
 
 config = load_config()
@@ -91,12 +88,3 @@ class UNet(nn.Module):
         y = self.finalconv(y1)
         
         return y
-
-
-model = UNet()
-
-item = train_dataset.__getitem__(0)[0].unsqueeze(0)
-dummy = torch.rand_like(item)
-
-out = model(dummy)
-print(out)

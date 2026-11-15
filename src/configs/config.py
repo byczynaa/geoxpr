@@ -1,11 +1,14 @@
+import os
 import yaml
 import platform
 
 import torch
 
 system = platform.system()
+currentFolder = os.getcwd()
+configFolder = os.path.join(currentFolder, "configs")
 
-def load_config(config_path="config.yaml"):
+def load_config(config_path=os.path.join(configFolder, "config.yaml")):
     with open(config_path, "r") as f:
         config = yaml.safe_load(f)
 
