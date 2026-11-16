@@ -4,7 +4,7 @@ project:
 
 data:
   data_dir: "./data/raw/restor_tcd"
-  img_size: (256, 256)
+  img_size: [256, 256]
   batch_size: 16
   num_workers: 4
   train_split: 0.8

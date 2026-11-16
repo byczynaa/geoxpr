@@ -69,8 +69,11 @@ class UNet(nn.Module):
         self.upconv3 = UpConv(256, 128)
         self.upconv4 = UpConv(512, 256)
 
-        self.finalconv = nn.Conv2d(in_channels=32, out_channels=3, kernel_size=1) 
-        
+        self.finalconv = nn.Conv2d(
+            in_channels=32,
+            out_channels=config["model"]["out_classes"],
+            kernel_size=1,
+        )
 
     def forward(self, x):
         x1 = self.enc1(x)
@@ -78,8 +81,6 @@ class UNet(nn.Module):
         x3 = self.enc3(F.max_pool2d(x2, 2))
         x4 = self.enc4(F.max_pool2d(x3, 2))
         x5 = self.enc5(F.max_pool2d(x4, 2))
-
-        print(self.upconv4(x5).shape)
 
         y4 = self.dec4(torch.cat([self.upconv4(x5), x4], dim=1 ))
         y3 = self.dec3(torch.cat([self.upconv3(y4), x3], dim=1))

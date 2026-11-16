@@ -3,7 +3,9 @@ import matplotlib.pyplot as plt
 
 import torch
 from torchvision import transforms
+from torchvision.transforms.v2 import PILToTensor
 from torch.utils.data import Dataset, DataLoader
+import albumentations as A
 from datasets import load_dataset
 
 
@@ -25,24 +27,32 @@ class OAMTCDDataset(Dataset):
         imagePil = item["image"]
         maskPil = item["annotation"]
 
-        print(f"Image type: {type(imagePil)}") 
-        print(f"Mask type: {type(maskPil)}")
+        # print(f"Image type: {type(imagePil)}") 
+        # print(f"Mask type: {type(maskPil)}")
 
-        image = np.array(imagePil)
-        mask = np.array(maskPil)
+        ptt = PILToTensor()
+        image = ptt(imagePil).numpy().transpose(1, 2, 0)
+        mask = ptt(maskPil).numpy().transpose(1, 2, 0)
+        print(f"{type(image)}")
 
-        print(f"Image type: {type(image)} and shape: {image.shape}") 
-        print(f"Mask type: {type(mask)} and shape: {mask.shape}") 
+        # print(f"Image type: {type(image)} and shape: {image.shape}") 
+        # print(f"Mask type: {type(mask)} and shape: {mask.shape}") 
  
+        print(f"Image shape: {image.shape}")
 
         if self.transformGeometric:
             augmented = self.transformGeometric(image=image, mask=mask)
             image, mask = augmented['image'], augmented['mask']
+             #adding another dimension to attain shape (N, H, W, C) and then converting the tensor to an array
 
+        print(f"Image shape: {image.shape}")
+        
         if self.transformGraphic:
             image = self.transformGraphic(image=image)
+        else:
+            image = A.ToTensorV2(image)
         
         if self.transformMask:
-            mask = self.transformMask(mask=mask)
+            mask = self.transformMask(image=mask)
 
         return image, mask       

@@ -9,6 +9,7 @@ class RGBToBinary:
         return tensor
 
 def transformGeometric(config):
+    print(config["data"]["img_size"])
     img_height, img_width = config["data"]["img_size"]
     p_horizontal_flip = config["augmentation"]["p_horizontal_flip"]
     
@@ -24,14 +25,13 @@ def transformGraphic(config):
     return A.Compose([
         A.RandomBrightnessContrast(p=p_brightness_contrast),
         #A.GaussNoise(std_range=(0.1, 0.2), p=0.2),
-        A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), #default values
+        #A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), #default values
         A.ToTensorV2(),
     ])
 
 def transformMask(config):
-
-    transformMask = A.Compose([
-                A.ToTensorV2(),
-            ])
+    return A.Compose([
+        A.ToTensorV2(),
+    ])
 
 
