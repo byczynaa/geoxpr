@@ -1,3 +1,5 @@
+import torch 
+
 import albumentations as A
 
 
@@ -19,13 +21,13 @@ def transformGeometric(config):
             A.HorizontalFlip(p=p_horizontal_flip),            
         ])
 
-def transformGraphic(config):
+def transformGraphic(config, mean, std):
     p_brightness_contrast = config["augmentation"]["p_brightness_contrast"]
 
     return A.Compose([
         A.RandomBrightnessContrast(p=p_brightness_contrast),
         #A.GaussNoise(std_range=(0.1, 0.2), p=0.2),
-        #A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), #default values
+        A.Normalize(mean=mean, std=std), #default values
         A.ToTensorV2(),
     ])
 
@@ -34,4 +36,20 @@ def transformMask(config):
         A.ToTensorV2(),
     ])
 
+def compute_mean_std(dataloader):
+    channel_sum = torch.zeros(3)
+    channel_squared_sum = torch.zeros(3)
+    num_pixels = 0
 
+    for images, _ in dataloader:
+        batch_samples = images.size(0)
+        images = images.view(batch_samples, 3, -1) #keeping N and C dimensions, H and W are squeezed 
+
+        channel_sum += images.sum(dim=[0, 2])
+        channel_squared_sum += (images ** 2).sum(dim=[0, 2])
+        num_pixels += batch_samples * images.size(2)
+
+    mean = channel_sum / num_pixels
+    std = (channel_squared_sum / num_pixels - channel_sum**2).sqrt()
+
+    return mean.tolist(), std.tolist()

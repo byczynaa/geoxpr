@@ -11,11 +11,13 @@ from datasets import load_dataset
 
 class OAMTCDDataset(Dataset):
 
-    def __init__(self, config, split="train", transformGeometric=None, transformGraphic=None, transformMask=None):
+    def __init__(self, config, mean, std, split="train", transformGeometric=None, transformGraphic=None, transformMask=None):
         self.config = config
+        self.mean = mean
+        self.std = std
         self.dataset = load_dataset("restor/tcd", split=split)
         self.transformGeometric = transformGeometric(config=self.config) if transformGeometric else None
-        self.transformGraphic = transformGraphic(config=self.config) if transformGraphic else None
+        self.transformGraphic = transformGraphic(config=self.config, mean=self.mean, std=self.std) if transformGraphic else None
         self.transformMask = transformMask(config=self.config) if transformMask else None
 
     def __len__(self):
@@ -33,7 +35,7 @@ class OAMTCDDataset(Dataset):
         ptt = PILToTensor()
         image = ptt(imagePil).numpy().transpose(1, 2, 0)
         mask = ptt(maskPil).numpy().transpose(1, 2, 0)
-        print(f"{type(image)}")
+        #print(f"{type(image)}")
 
         # print(f"Image type: {type(image)} and shape: {image.shape}") 
         # print(f"Mask type: {type(mask)} and shape: {mask.shape}") 
@@ -56,3 +58,4 @@ class OAMTCDDataset(Dataset):
             mask = self.transformMask(image=mask)
 
         return image, mask       
+

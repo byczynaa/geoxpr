@@ -17,15 +17,28 @@ from torchvision.transforms.v2 import PILToTensor, ToPILImage
 
 from configs.config import load_config
 from data.dataset import OAMTCDDataset
-from transforms.augmentations import transformGeometric, transformGraphic, transformMask
+from transforms.augmentations import transformGeometric, transformGraphic, transformMask, compute_mean_std
 from models.unet import UNet
 
 
 def main():
     config = load_config()
 
+    raw_dataset = OAMTCDDataset(
+        config=config,
+        split="train",
+        )
+    raw_dataloader = DataLoader(
+        raw_dataset, 
+        batch_size=1,
+    )
+
+    mean, std = compute_mean_std(raw_dataloader)
+
     train_dataset = OAMTCDDataset(
         config=config,
+        mean=mean,
+        std=std,
         split="train",
         transformGeometric=transformGeometric,
         transformGraphic=transformGraphic,
@@ -43,13 +56,12 @@ def main():
     tpi = ToPILImage()
     img, mask = tpi(img)["image"], tpi(mask)["image"]
     
-
-    print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
-    fig, axs = plt.subplots(1, 2)
-    axs[0].imshow(img)
-    axs[1].imshow(mask)
-    plt.show()
-
+    print(len(img))
+    #print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
+    # fig, axs = plt.subplots(4, 2)
+    # axs[0].imshow(img)
+    # axs[1].imshow(mask)
+    # plt.show()
 
 if __name__ == "__main__":
     main()
@@ -78,7 +90,3 @@ def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
                 epoch,
                 loss_train/len(train_loader),
                 epoch_duration))
-
-# model = UNet()
-# optimizer = optim.adamw.AdamW(model.parameters(), lr=0.1)
-# # loss_fn = nn.BCEWithLogitsLoss() + nn.
