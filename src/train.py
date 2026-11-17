@@ -30,10 +30,12 @@ def main():
         )
     raw_dataloader = DataLoader(
         raw_dataset, 
-        batch_size=1,
+        batch_size=2,
     )
 
     mean, std = compute_mean_std(raw_dataloader)
+    print(f"Mean of the image : {mean} and standard deviation : {std}")
+
 
     train_dataset = OAMTCDDataset(
         config=config,
@@ -51,17 +53,18 @@ def main():
         num_workers=2,
     )
 
-    img, mask = train_loader.dataset.__getitem__(0)
+    img, mask, original = train_loader.dataset.__getitem__(0)
 
     tpi = ToPILImage()
     img, mask = tpi(img)["image"], tpi(mask)["image"]
     
-    print(len(img))
-    #print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
-    # fig, axs = plt.subplots(4, 2)
-    # axs[0].imshow(img)
-    # axs[1].imshow(mask)
-    # plt.show()
+    print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
+    fig, axs = plt.subplots(1, 3)
+    axs[0].imshow(img)
+    axs[1].imshow(mask)
+    axs[2].imshow(original)
+
+    plt.show()
 
 if __name__ == "__main__":
     main()

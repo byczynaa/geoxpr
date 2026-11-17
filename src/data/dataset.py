@@ -4,14 +4,14 @@ import matplotlib.pyplot as plt
 import torch
 from torchvision import transforms
 from torchvision.transforms.v2 import PILToTensor
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, Subset
 import albumentations as A
 from datasets import load_dataset
 
 
 class OAMTCDDataset(Dataset):
 
-    def __init__(self, config, mean, std, split="train", transformGeometric=None, transformGraphic=None, transformMask=None):
+    def __init__(self, config, mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225), split="train", transformGeometric=None, transformGraphic=None, transformMask=None):
         self.config = config
         self.mean = mean
         self.std = std
@@ -32,30 +32,29 @@ class OAMTCDDataset(Dataset):
         # print(f"Image type: {type(imagePil)}") 
         # print(f"Mask type: {type(maskPil)}")
 
+        #transposing the (C,H,W) to (H,W,C)
         ptt = PILToTensor()
-        image = ptt(imagePil).numpy().transpose(1, 2, 0)
+        image = ptt(imagePil).numpy().transpose(1, 2, 0) 
         mask = ptt(maskPil).numpy().transpose(1, 2, 0)
         #print(f"{type(image)}")
 
         # print(f"Image type: {type(image)} and shape: {image.shape}") 
         # print(f"Mask type: {type(mask)} and shape: {mask.shape}") 
- 
-        print(f"Image shape: {image.shape}")
+
 
         if self.transformGeometric:
             augmented = self.transformGeometric(image=image, mask=mask)
             image, mask = augmented['image'], augmented['mask']
              #adding another dimension to attain shape (N, H, W, C) and then converting the tensor to an array
-
-        print(f"Image shape: {image.shape}")
         
         if self.transformGraphic:
             image = self.transformGraphic(image=image)
         else:
-            image = A.ToTensorV2(image)
+            ttv2 = A.ToTensorV2()
+            image = ttv2(image=image)
         
         if self.transformMask:
             mask = self.transformMask(image=mask)
 
-        return image, mask       
+        return image, mask, imagePil       
 
