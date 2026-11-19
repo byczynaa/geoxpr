@@ -47,12 +47,12 @@ def training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader,
         end_time = datetime.datetime.now()
         epoch_duration = (end_time - start_time).total_seconds()
 
-        if epoch == 1 or epoch % 10 == 0:
-            print('{} Epoch {}, Training loss {:.6f}, Time {:.2f}s'.format(
-                datetime.datetime.now(), 
-                epoch,
-                loss_train/len(train_loader),
-                epoch_duration))
+        
+        print('{} Epoch {}, Training loss {:.6f}, Time {:.2f}s'.format(
+            datetime.datetime.now(), 
+            epoch,
+            loss_train/len(train_loader),
+            epoch_duration))
 
     torch.save(model.state_dict(), model_path)
 
