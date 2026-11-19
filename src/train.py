@@ -11,71 +11,31 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Dataset, Subset, random_split
 from torchvision import transforms
 from torchvision.transforms.v2 import PILToTensor, ToPILImage
 
 from configs.config import load_config
 from data.dataset import OAMTCDDataset
-from transforms.augmentations import transformGeometric, transformGraphic, transformMask, compute_mean_std
+from data.stats import get_or_compute_stats
+from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask
 from models.unet import UNet
+from plot.plots import plot_image
 
-
-def main():
-    config = load_config()
-
-    raw_dataset = OAMTCDDataset(
-        config=config,
-        split="train",
-        )
-    raw_dataloader = DataLoader(
-        raw_dataset, 
-        batch_size=2,
-    )
-
-    mean, std = compute_mean_std(raw_dataloader)
-    print(f"Mean of the image : {mean} and standard deviation : {std}")
-
-
-    train_dataset = OAMTCDDataset(
-        config=config,
-        mean=mean,
-        std=std,
-        split="train",
-        transformGeometric=transformGeometric,
-        transformGraphic=transformGraphic,
-        transformMask=transformMask,
-    )
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=1,
-        shuffle=True,
-        num_workers=2,
-    )
-
-    img, mask, original = train_loader.dataset.__getitem__(0)
-
-    tpi = ToPILImage()
-    img, mask = tpi(img)["image"], tpi(mask)["image"]
-    
-    print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
-    fig, axs = plt.subplots(1, 3)
-    axs[0].imshow(img)
-    axs[1].imshow(mask)
-    axs[2].imshow(original)
-
-    plt.show()
-
-if __name__ == "__main__":
-    main()
-
-def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
+def training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader, device):
     for epoch in range(1, n_epochs + 1):
         start_time = datetime.datetime.now()
         loss_train = 0.0
 
         for image, mask in train_loader:
+            image = image.to(device)
+            mask = mask.to(device)
+            
+            if isinstance(image, dict):
+                image = image["image"]
+    
             out = model(image)
+            out = out.to(device)
             loss = loss_fn(out, mask)       
 
             optimizer.zero_grad()
@@ -93,3 +53,85 @@ def training_loop(n_epochs, optimizer, model, loss_fn, train_loader):
                 epoch,
                 loss_train/len(train_loader),
                 epoch_duration))
+
+    torch.save(model.state_dict(), model_path)
+
+
+
+def main():
+    config = load_config()
+    device = torch.device(config["training"]["device"])
+    print(f"Working with device : {device}")
+
+    mean, std = get_or_compute_stats(config, split="train", num_samples=500)
+    config["data"]["mean"] = mean
+    config["data"]["std"] = std
+
+    print(f"Mean of the image : {mean} and standard deviation : {std}")
+
+
+    dataset = OAMTCDDataset(
+        config=config,
+        transformGeometric=transformGeometric,
+        transformGraphic=transformGraphic,
+        transformMask=transformMask,
+    )
+    train_dataset, test_dataset =  random_split(dataset, [0.8, 0.2])
+    train_subset, test_subset = Subset(train_dataset, range(min(200, len(train_dataset)))), Subset(test_dataset, range(min(40, len(test_dataset))))
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=4,
+        shuffle=True,
+        num_workers=2,
+    )
+
+    train_sub_loader = DataLoader(
+            train_subset,
+            batch_size=4,
+            shuffle=True,
+            num_workers=2,
+        )
+
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=4,
+        shuffle=True,
+        num_workers=2,
+    )
+
+    test_sub_loader = DataLoader(
+            test_subset,
+            batch_size=4,
+            shuffle=True,
+            num_workers=2,
+        )
+
+    supported_models = config["model"]["supported_models"]
+    model_name = config["model"]["name"]
+    model_path = config["model"]["path"]
+
+    n_epochs = config["training"]["epochs"]
+    lr = config["training"]["learning_rate"]
+
+    if model_name not in supported_models:
+        raise ValueError(
+            f"Unknown architecture: '{model_name}', the supported architectures are : {supported_models}"
+        )
+
+    if model_name == "UNet":
+        model = UNet()
+    else: 
+        model = UNet()
+        #here we'll take unet as the default architecture until we implement another one
+    model = model.to(device)
+
+    optimizer = optim.Adam(model.parameters(), lr=lr)
+    loss_fn = nn.BCEWithLogitsLoss()
+
+    training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_sub_loader, device)
+
+
+if __name__ == "__main__":
+    main()
+

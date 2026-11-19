@@ -12,11 +12,10 @@ def load_config(config_path=os.path.join(configFolder, "config.yaml")):
     with open(config_path, "r") as f:
         config = yaml.safe_load(f)
 
-    if system == 'Windows' and torch.cuda.is_available():
+    if torch.cuda.is_available():
         config["training"]["device"] = 'cuda'
-    elif system == 'Linux':
-        config["training"]["device"] = 'cpu' #to be determined depending on what Linux uses
-    elif system == 'Darwin' and torch.mps.is_available():
+
+    elif torch.mps.is_available():
         config["training"]["device"] = 'mps'
 
     return config
