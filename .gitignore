@@ -1,5 +1,4 @@
 .vscode/
 docu/
-dataRaw/
-modelsRaw/
 src/__pycache__/
+src/models/*.pth
