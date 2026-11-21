@@ -1,5 +1,6 @@
 import os
 import datetime
+import argparse
 
 import matplotlib
 
@@ -16,13 +17,24 @@ from torchvision import transforms
 from torchvision.transforms.v2 import PILToTensor, ToPILImage
 
 from configs.config import load_config
-from data.dataset import OAMTCDDataset
-from data.stats import get_or_compute_stats
+from datasets.tcd_dataset import OAMTCDDataset
+from datasets.stats import get_or_compute_stats
 from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask
 from models.unet import UNet
 from plot.plots import plot_image
 
-def training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader, device):
+config = load_config()
+
+def training_loop(
+        n_epochs, 
+        optimizer, 
+        model, 
+        model_path, 
+        loss_fn, 
+        train_loader, 
+        device
+    ):
+    
     for epoch in range(1, n_epochs + 1):
         start_time = datetime.datetime.now()
         loss_train = 0.0
@@ -57,9 +69,12 @@ def training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader,
     torch.save(model.state_dict(), model_path)
 
 
+args = argparse.ArgumentParser(
+    description="Used to choose the configuration file or " \
+    "override the model to train if we want to test another architecture"
+)
 
 def main():
-    config = load_config()
     device = torch.device(config["training"]["device"])
     print(f"Working with device : {device}")
 
@@ -76,8 +91,9 @@ def main():
         transformGraphic=transformGraphic,
         transformMask=transformMask,
     )
-    train_dataset, test_dataset =  random_split(dataset, [0.8, 0.2])
-    train_subset, test_subset = Subset(train_dataset, range(min(200, len(train_dataset)))), Subset(test_dataset, range(min(40, len(test_dataset))))
+    train_dataset, val_dataset =  random_split(dataset, [0.8, 0.2])
+    train_subset = Subset(train_dataset, range(min(200, len(train_dataset))))
+    val_subset =  Subset(val_dataset, range(min(40, len(val_dataset))))
 
     train_loader = DataLoader(
         train_dataset,
@@ -93,15 +109,15 @@ def main():
             num_workers=2,
         )
 
-    test_loader = DataLoader(
-        test_dataset,
+    val_loader = DataLoader(
+        val_dataset,
         batch_size=4,
         shuffle=True,
         num_workers=2,
     )
 
-    test_sub_loader = DataLoader(
-            test_subset,
+    val_sub_loader = DataLoader(
+            val_subset,
             batch_size=4,
             shuffle=True,
             num_workers=2,

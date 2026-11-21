@@ -16,9 +16,11 @@ augmentation:
   p_brightness_contrast: 0.3
 
 model:
-  supported_models: ["unet", "deeplab"]
-  name: "unet"
-  path: "/home/byczynaa/Documents/geoxpr/src/models/unet03.pth"
+  supported_models: ["UNet", "deeplab"]
+  name: "UNet"
+  folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
+  current: "unet02.pth"
+  default: "unet02.pth"
   in_channels: 3
   out_classes: 1
   features: [32, 64, 128, 256, 512]
@@ -27,7 +29,6 @@ training:
   epochs: 30
   learning_rate: 0.01
   weight_decay: 0.0001
-  #loss_fn: ""
+  loss_fn: "BCEWithLogitsLoss"
   optimizer: "Adam"
   scheduler: "CosineAnnealingLR"
-  device: "cpu"
