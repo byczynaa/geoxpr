@@ -2,9 +2,8 @@ project:
   name: "tree_canopy_segmentation"
   seed: 42
 
-data:
-  data_dir: "./data/raw/restor_tcd"
-  dataset_name: "restor/tcd"
+dataset:
+  train: False
   img_size: [256, 256]
   batch_size: 16
   num_workers: 4

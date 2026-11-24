@@ -1,0 +1,9 @@
+data:
+  folder:
+    folder_path: "./data/raw/restor_tcd"
+    img_size: [256, 256]
+
+augmentation:
+  crop_size: 256
+  p_horizontal_flip: 0.5
+  p_brightness_contrast: 0.3

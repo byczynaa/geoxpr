@@ -8,10 +8,14 @@ from torchvision.transforms import ToPILImage
 from torch.utils.data import DataLoader
 
 from models.unet import UNet
+from models import load_model
 
 
 
-def plot_image(dataloader: DataLoader, idx: int):
+def plot_dataloader(dataloader: DataLoader, idx: int):
+    
+
+
 
     img, mask = dataloader.dataset.__getitem__(idx)
     print(mask.shape)
@@ -27,29 +31,43 @@ def plot_image(dataloader: DataLoader, idx: int):
 
 
 
-def plot_prediction(model: nn.Module, dataloader: DataLoader, indexes: int):
-    if not all(indexes) < len(dataloader):
-        raise IndexError(f"Max index value is : {len(dataloader)-1}")
+def plot_prediction(architecture: nn.Module, model_path: str, collection: tuple):
+    images, has_mask = collection
+    model = load_model(architecture, model_path)
+    
+    if has_mask:
+        fig, axs = plt.suplots(len(images), 3)
 
-    fig, axs = plt.suplots(len(indexes), 3)
+        for idx, dic in enumerate(images):
 
-    for i, idx in enumerate(indexes):
-        img, mask = dataloader.dataset.__getitem__(idx)
-        predicted_mask = model(img)
+            img = images["image"]
+            mask = images["mask"]
+            
+            predicted_mask = model(img)
 
-        tpi = ToPILImage()
-        img, mask, predicted_mask = tpi(img), tpi(mask), tpi(predicted_mask)
+            axs[idx, 0].imshow(img)
+            axs[idx, 1].imshow(predicted_mask)
+            axs[idx, 2].imshow(mask)
 
-        axs[i, 0].imshow(img)
-        axs[i, 1].imshow(mask)
-        axs[i, 2].imshow(predicted_mask)
+            axs[idx, 0].set_title("Image")
+            axs[idx, 1].set_title("Predicted mask")
+            axs[idx, 2].set_title("Correct mask")
 
-        axs[i, 0].set_title("Image")
-        axs[i, 1].set_title("Correct mask")
-        axs[i, 2].set_title("Predicted mask")
+            plt.show()
+    else:
+        fig, axs = plt.suplots(len(images), 2)
 
-        plt.show()
+        for idx, img, mask in enumerate(images):
 
-    plt.show()
+            predicted_mask = model(img)
 
+            tpi = ToPILImage()
+            img, mask, predicted_mask = tpi(img), tpi(mask), tpi(predicted_mask)
 
+            axs[idx, 0].imshow(img)
+            axs[idx, 1].imshow(predicted_mask)
+
+            axs[idx, 0].set_title("Image")
+            axs[idx, 1].set_title("Predicted mask")
+
+            plt.show()

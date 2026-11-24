@@ -17,8 +17,8 @@ from torchvision import transforms
 from torchvision.transforms.v2 import PILToTensor, ToPILImage
 
 from configs.config import load_config
-from datasets.tcd_dataset import OAMTCDDataset
-from datasets.stats import get_or_compute_stats
+from datasets_custom.tcd_dataset import OAMTCDDataset
+from datasets_custom.stats import get_or_compute_stats
 from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask
 from models.unet import UNet
 from plot.plots import plot_image
@@ -91,6 +91,7 @@ def main():
         transformGraphic=transformGraphic,
         transformMask=transformMask,
     )
+    
     train_dataset, val_dataset =  random_split(dataset, [0.8, 0.2])
     train_subset = Subset(train_dataset, range(min(200, len(train_dataset))))
     val_subset =  Subset(val_dataset, range(min(40, len(val_dataset))))

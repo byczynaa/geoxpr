@@ -3,7 +3,7 @@ import json
 import torch
 import albumentations as A
 from torch.utils.data import DataLoader, Subset
-from datasets.tcd_dataset import OAMTCDDataset
+from datasets_custom.tcd_dataset import OAMTCDDataset
 
 
 def _raw_to_tensor(config):

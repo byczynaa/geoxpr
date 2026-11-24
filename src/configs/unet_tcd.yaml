@@ -1,0 +1,22 @@
+data:
+  dataset:
+    data_dir: "./data/raw/restor_tcd"
+    dataset_name: "restor/tcd"
+    has_mask: True
+    data_type: dict
+    data_keys: {"image":"image", "mask":"annotation"} 
+    #here the syntax is ambiguous: if the data is a dictionary, the values
+    #of the data_keys are the keys, if the data is a list/tuple, the values
+    #are the indexes corresponding to the image and mask
+
+augmentation:
+  crop_size: 256
+  p_horizontal_flip: 0.5
+  p_brightness_contrast: 0.3
+
+model:
+  name: "UNet"
+  in_channels: 3
+  out_classes: 1
+  features: [32, 64, 128, 256, 512]
+
