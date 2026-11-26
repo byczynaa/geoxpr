@@ -93,8 +93,8 @@ def main():
     )
     
     train_dataset, val_dataset =  random_split(dataset, [0.8, 0.2])
-    train_subset = Subset(train_dataset, range(min(200, len(train_dataset))))
-    val_subset =  Subset(val_dataset, range(min(40, len(val_dataset))))
+    #train_subset = Subset(train_dataset, range(min(200, len(train_dataset))))
+    #val_subset =  Subset(val_dataset, range(min(40, len(val_dataset))))
 
     train_loader = DataLoader(
         train_dataset,
@@ -103,12 +103,12 @@ def main():
         num_workers=2,
     )
 
-    train_sub_loader = DataLoader(
-            train_subset,
-            batch_size=4,
-            shuffle=True,
-            num_workers=2,
-        )
+    # train_sub_loader = DataLoader(
+        #   train_subset,
+        #   batch_size=4,
+        #   shuffle=True,
+        #    num_workers=2,
+    #    )
 
     val_loader = DataLoader(
         val_dataset,
@@ -117,12 +117,12 @@ def main():
         num_workers=2,
     )
 
-    val_sub_loader = DataLoader(
-            val_subset,
-            batch_size=4,
-            shuffle=True,
-            num_workers=2,
-        )
+    # val_sub_loader = DataLoader(
+            # val_subset,
+            # batch_size=4,
+            # shuffle=True,
+            # num_workers=2,
+        # )
 
     supported_models = config["model"]["supported_models"]
     model_name = config["model"]["name"]
