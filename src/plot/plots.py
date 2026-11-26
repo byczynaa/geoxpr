@@ -1,5 +1,8 @@
 import os
 import argparse
+from pathlib import Path, PurePath
+
+import numpy as np
 import matplotlib.pyplot as plt
 
 import torch
@@ -7,67 +10,54 @@ import torch.nn as nn
 from torchvision.transforms import ToPILImage
 from torch.utils.data import DataLoader
 
-from models.unet import UNet
+from PIL import Image
+
+from paths import PROJECT_ROOT, IMAGE_ROOT, OUTPUTS_ROOT, MODEL_ROOT
 from models import load_model
-
-
-
-def plot_dataloader(dataloader: DataLoader, idx: int):
-    
-
-
-
-    img, mask = dataloader.dataset.__getitem__(idx)
-    print(mask.shape)
-    tpi = ToPILImage()
-    img, mask = tpi(img)["image"], tpi(mask)
-    
-    print(f"Types de l'image : {type(img)}, et du masque {type(mask)}")
-    fig, axs = plt.subplots(1, 2)
-    axs[0].imshow(img)
-    axs[1].imshow(mask)
-
-    plt.show()
-
-
+from models.unet import UNet
+from transforms import image_to_tensor, tensor_to_image
 
 def plot_prediction(architecture: nn.Module, model_path: str, collection: tuple):
     images, has_mask = collection
     model = load_model(architecture, model_path)
     
-    if has_mask:
-        fig, axs = plt.suplots(len(images), 3)
+    cols = 3 if has_mask else 2
+    fig, axs = plt.subplots(len(images), cols, squeeze=False)
 
-        for idx, dic in enumerate(images):
+    with torch.no_grad():
+        for idx, dictionary in enumerate(images):
 
-            img = images["image"]
-            mask = images["mask"]
+            img_tensor = image_to_tensor(dictionary["image"])
             
-            predicted_mask = model(img)
-
-            axs[idx, 0].imshow(img)
-            axs[idx, 1].imshow(predicted_mask)
-            axs[idx, 2].imshow(mask)
-
+            logits = model(img_tensor)
+            pred_mask = (torch.sigmoid(logits) > 0.5).float()
+            
+            axs[idx, 0].imshow(tensor_to_image(img_tensor))
             axs[idx, 0].set_title("Image")
-            axs[idx, 1].set_title("Predicted mask")
-            axs[idx, 2].set_title("Correct mask")
 
-            plt.show()
-    else:
-        fig, axs = plt.suplots(len(images), 2)
-
-        for idx, img, mask in enumerate(images):
-
-            predicted_mask = model(img)
-
-            tpi = ToPILImage()
-            img, mask, predicted_mask = tpi(img), tpi(mask), tpi(predicted_mask)
-
-            axs[idx, 0].imshow(img)
-            axs[idx, 1].imshow(predicted_mask)
-
-            axs[idx, 0].set_title("Image")
+            axs[idx, 1].imshow(tensor_to_image(pred_mask), cmap="gray")
             axs[idx, 1].set_title("Predicted mask")
 
-            plt.show()
+            if has_mask:
+                mask = dictionary["mask"]
+
+                axs[idx, 2].imshow(tensor_to_image(mask), cmap="gray")
+                axs[idx, 2].set_title("Correct mask")
+
+            fig.suptitle("Image and associated predictions")
+            
+    plt.tight_layout()
+    plt.show()
+
+
+
+def save_prediction(architecture: nn.Module, model_path: str, image: np.array, saving_path: str):
+
+    model = load_model(architecture, model_path)
+    img_tensor = image_to_tensor(image)
+
+    logits = model(img_tensor)
+    pred_mask = (torch.sigmoid(logits) > 0.4).float()
+
+    img_pred_mask = Image.fromarray(tensor_to_image(pred_mask))
+    img_pred_mask.save(PurePath(OUTPUTS_ROOT), Path(saving_path))

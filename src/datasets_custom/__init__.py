@@ -4,16 +4,37 @@ from torch.utils.data import DataLoader
 
 import rasterio
 
+from datasets_custom.tcd_dataset import OAMTCDDataset
+from transforms.augmentations import transformGeometric, transformGraphic, transformMask
+
 def load_image(path):
     with rasterio.open(path) as image:
         print(type(image))
+
+def build_dataloader(config):
+
+    dataset = OAMTCDDataset(
+        config=config,
+        transformGeometric=transformGeometric,
+        transformGraphic=transformGraphic,
+        transformMask=transformMask,
+    )
+
+    dataloader = DataLoader(
+        dataset,
+        batch_size=config["dataset"]["batch_size"],
+        shuffle=config["dataset"]["shuffle"],
+        num_workers=config["dataset"]["num_workers"],
+    )
+
+    return dataloader
      
 
 def get_image_and_mask_from_dataloader(config, dataloader: DataLoader, indexes: list) -> tuple:
 
     list_images = []
 
-    if not all(indexes) < len(dataloader):
+    if any(indexes) >= len(dataloader.dataset):
             raise IndexError(f"Max index value is : {len(dataloader)-1}")
     
     try:
@@ -31,8 +52,8 @@ def get_image_and_mask_from_dataloader(config, dataloader: DataLoader, indexes: 
             raise KeyError(f"data_keys must have keys 'image' and 'mask'")
         
         for idx in indexes:
-            element = dataloader.dataset.__getitem__(idx)
-            list_images.append({"image":element[image_key], "mask":element[mask_key]})
+            image, mask = dataloader.dataset.__getitem__(idx)
+            list_images.append({"image":image, "mask":mask})
         
         return list_images, has_mask
 
@@ -44,6 +65,11 @@ def get_image_and_mask_from_dataloader(config, dataloader: DataLoader, indexes: 
         return list_images, has_mask
     
     else:
+        try:
+            image_key = data_keys["image"]
+        except:
+            raise KeyError(f"data_keys must have keys 'image' and 'mask'")
+        
         for idx in indexes:
             element = dataloader.dataset.__getitem__(idx)
             list_images.append({"image":element[image_key]})

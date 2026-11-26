@@ -7,16 +7,14 @@ import torch.nn as nn
 
 import datasets
 
+from paths import PROJECT_ROOT, MODEL_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
 from configs.config import load_config
 from datasets import load_dataset
-from datasets_custom import load_image
+from datasets_custom import load_image, build_dataloader, get_image_and_mask_from_dataloader
 from datasets_custom.tcd_dataset import OAMTCDDataset
 from transforms.augmentations import transformGeometric, transformMask 
 from models.unet import UNet
 from plot.plots import plot_prediction
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-IMAGE_ROOT = PurePath(PROJECT_ROOT, Path('data'), Path('images')) 
 
 # def save_predictions(architecture: nn.Module, model_path: str, image_path):
 #     model = architecture
@@ -31,21 +29,24 @@ parser = argparse.ArgumentParser(
 )
 
 parser.add_argument('-c', '--config', default="base.yaml")
-parser.add_argument('-cd', '--config_dataset', default=None)
-parser.add_argument('-cm', '--config_model', default=None)
 parser.add_argument('-arch', '--architecture')
 parser.add_argument('-mdl', '--model_path')
 parser.add_argument('-if', '--image_path')
-parser.add_argument('-m', '--mode', choices=['evaluate', 'load_images', 'plot_predictions', 'predict'])
+parser.add_argument('-m', '--mode', choices=['evaluate', 'load_images', 'plot_prediction', 'predict'])
+parser.add_argument('-idx', '--indexes')
 
 
 def main():
-
     args = parser.parse_args() 
+    
     mode = args.mode
-    config = parser.config
-    config_model = parser.config_model
-    config_dataset = parser.config_dataset
+    config_name = args.config
+    
+    #just making sure that the name of the config contains the extension
+    if ".yaml" not in config_name:
+        config_name = config_name + ".yaml"
+    config = load_config(config_name=config_name)
+
 
     if mode == "evaluate":
 
@@ -57,17 +58,37 @@ def main():
     )
 
 
-    elif mode == "plot_predictions":
-        folder_path = parser.folder_path
+    elif mode == "plot_prediction":
+        data_attributes = config["data"].keys()        
+        if "dataset" in data_attributes:
+            print("Plotting from a dataset...")
+            indexes = [0, 1, 2]
 
-        model = UNet()
+            dataloader = build_dataloader(config)
+            collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
 
-        state_dict = torch.load("")
-        model.load_state_dict(state_dict)
+            architecture = UNet
+            model_path = PurePath(MODEL_ROOT, "unet02.pth")
+            plot_prediction(architecture, model_path, collection)
+
+        elif "folder" in data_attributes:
+            print("Plotting from a folder")
 
     elif mode == "save_predictions":
-        model = args.model
-        image_folder = args.image_folder
+        data_attributes = config["data"].keys()        
+        if "dataset" in data_attributes:
+            print("Plotting from a dataset...")
+            indexes = [0, 1, 2]
+
+            dataloader = build_dataloader(config)
+            collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
+
+            architecture = UNet
+            model_path = PurePath(MODEL_ROOT, "unet02.pth")
+            plot_prediction(architecture, model_path, collection)
+
+        elif "folder" in data_attributes:
+                    print("Plotting from a folder")
 
 
 

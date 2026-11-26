@@ -14,7 +14,7 @@ class OAMTCDDataset(Dataset):
     def __init__(self, config, split="train", transformGeometric=None, transformGraphic=None, transformMask=None):
         self.config = config
 
-        dataset_name = self.config["data"]["dataset_name"]
+        dataset_name = self.config["data"]["dataset"]["dataset_name"]
         self.dataset = load_dataset(dataset_name, split=split)
 
         self.transformGeometric = transformGeometric(config=self.config) if transformGeometric else None

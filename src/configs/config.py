@@ -9,6 +9,7 @@ import torch
 BASE_PATH = PurePath(Path(__file__).resolve().parent, Path('base.yaml'))
 CONFIG_FOLDER = Path(__file__).resolve().parent
 
+
 def deep_merge(base, override, tree=""):
     fusion = copy.deepcopy(base)
 

@@ -3,6 +3,8 @@ from torch.utils.data import Subset
 from torchvision.transforms.v2 import ToPILImage
 import albumentations as A
 
+from datasets_custom.stats import get_or_compute_stats
+
 import matplotlib.pyplot as plt
  
 def _raw_to_tensor(config):
@@ -12,7 +14,7 @@ def _raw_to_tensor(config):
     ])
 
 def transformGeometric(config):
-    img_height, img_width = config["data"]["img_size"]
+    img_height, img_width = config["dataset"]["img_size"]
     p_horizontal_flip = config["augmentation"]["p_horizontal_flip"]
     
     return A.Compose([   
@@ -23,8 +25,8 @@ def transformGeometric(config):
 
 def transformGraphic(config):
     p_brightness_contrast = config["augmentation"]["p_brightness_contrast"]
-    mean = config["data"]["mean"]
-    std = config["data"]["std"]
+    mean, std = get_or_compute_stats(config)
+    
 
     return A.Compose([
         A.RandomBrightnessContrast(p=p_brightness_contrast),

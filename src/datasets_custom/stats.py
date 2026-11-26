@@ -57,7 +57,7 @@ def get_or_compute_stats(
     num_workers=2,
 ):
     # 1. Récupération du nom depuis config et création de la clé (ex: "restor_tcd_train_30")
-    dataset_name = config["data"]["dataset_name"]
+    dataset_name = config["data"]["dataset"]["dataset_name"]
     clean_name = dataset_name.replace("/", "_").replace("-", "_").lower()
     sample_tag = str(num_samples) if num_samples is not None else "full"
     cache_key = f"{clean_name}_{split}_{sample_tag}"

@@ -146,7 +146,7 @@ def main():
     optimizer = optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.BCEWithLogitsLoss()
 
-    training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_sub_loader, device)
+    training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader, device)
 
 
 if __name__ == "__main__":
