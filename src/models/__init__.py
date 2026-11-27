@@ -25,16 +25,13 @@ def load_model(config) -> nn.Module:
     
     return model
 
-def get_model(config=None, architecture=None):
+def get_model(config, architecture=None):
     if not architecture:
         architecture = config["model"]["architecture"]
 
     if architecture.lower() == "unet":
         model = UNet()
     else: 
-        if config:
-            raise ValueError(f"This model architecture is not supported, please choose from thoses architectures: {config["model"]["supported_models"]}")
-        else: 
-            raise ValueError(f"This model architecture is not supported")
-
+        raise ValueError(f"This model architecture is not supported, please choose from thoses architectures: {config["model"]["supported_models"]}")
+        
     return model

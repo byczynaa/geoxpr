@@ -30,7 +30,7 @@ def plot_prediction(architecture: nn.Module, model_path: str, collection: tuple)
             img_tensor = image_to_tensor(dictionary["image"])
             
             logits = model(img_tensor)
-            pred_mask = (torch.sigmoid(logits) > 0.5).float()
+            pred_mask = (torch.sigmoid(logits) > 0.4).float()
             
             axs[idx, 0].imshow(tensor_to_image(img_tensor))
             axs[idx, 0].set_title("Image")
