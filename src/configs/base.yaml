@@ -17,18 +17,22 @@ augmentation:
 
 model:
   supported_models: ["UNet", "deeplab"]
-  name: "UNet"
+  architecture: "UNet"
   folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
-  current: "unet_upgraded.pth"
-  default: "unet.pth"
+  name: "unet_upgraded.pth"
+  default_name: "unet.pth"
   in_channels: 3
   out_classes: 1
   features: [32, 64, 128, 256, 512]
 
 training:
+  train: False
+  device: "cuda"
   epochs: 30
   learning_rate: 3e-4
   weight_decay: 0.0001
+
+  supported_loss_fn: ["BCEWithLogitsLoss", "DiceBCELoss"]
   loss_fn: "BCEWithLogitsLoss"
   optimizer: "Adam"
   scheduler: "CosineAnnealingLR"

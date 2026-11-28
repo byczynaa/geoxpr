@@ -5,7 +5,7 @@ from torch.utils.data import DataLoader
 import rasterio
 
 from datasets_custom.tcd_dataset import OAMTCDDataset
-from transforms.augmentations import transformGeometric, transformGraphic, transformMask
+from transforms.augmentations import transformGeometric, transformGraphic, transformMask, transformEval
 
 def load_image(path):
     with rasterio.open(path) as image:
@@ -13,10 +13,13 @@ def load_image(path):
 
 def build_dataloader(config):
 
+    mode = config["training"]["train"]
+
+    
     dataset = OAMTCDDataset(
         config=config,
         transformGeometric=transformGeometric,
-        transformGraphic=transformGraphic,
+        transformGraphic=transformGraphic if mode else transformEval,
         transformMask=transformMask,
     )
 

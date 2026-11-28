@@ -1,3 +1,17 @@
+#Updates regarding the first training "unet02.pth"
+#
+#1. learning rate: 0.01 -> 3e-4 (lr was far too high for the Adam Optimizer, preventing the capture of texture and spatial context)
+#
+#2. image size:  256 -> 512 (256 was too zoomed in for the model to distinguish grass from the canopy)
+#
+#3. train_loader size: 200 -> 1000+  (obviously, if homogeous, the bigger the training dataset the better)
+#
+#4. loss function: adding a Dice Loss to the Binary Cross Entropy Loss (BCEWithLogitsLoss optimizes each pixel independently, whereas the Dice Loss optimizes the global overlap) 
+#
+#
+#
+
+
 data:
   dataset:
     data_dir: "./data/raw/restor_tcd"
@@ -33,6 +47,6 @@ training:
   epochs: 30
   learning_rate: 3e-4
   weight_decay: 0.0001
-  loss_fn: "BCEWithLogitsLoss"
+  loss_fn: "DiceBCELoss"
   optimizer: "Adam"
   scheduler: "CosineAnnealingLR"
