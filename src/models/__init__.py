@@ -35,6 +35,7 @@ def get_model(config=None, architecture=None):
         if config:
             raise ValueError(f"This model architecture is not supported, please choose from thoses architectures: {config["model"]["supported_models"]}")
         else: 
+            
             raise ValueError(f"This model architecture is not supported")
 
     return model
