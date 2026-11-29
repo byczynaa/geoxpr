@@ -21,6 +21,7 @@ from datasets_custom.tcd_dataset import OAMTCDDataset
 from datasets_custom.stats import get_or_compute_stats
 from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask
 from models.unet import UNet
+from losses import get_loss_fn
 from plot.plots import plot_image
 
 config = load_config()

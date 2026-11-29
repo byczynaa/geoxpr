@@ -27,11 +27,17 @@ model:
 
 training:
   train: False
+<<<<<<< HEAD
   device: "cuda"
   epochs: 30
   learning_rate: 3e-4
   weight_decay: 0.0001
 
+=======
+  epochs: 30
+  learning_rate: 3e-4
+  weight_decay: 0.0001
+>>>>>>> origin
   supported_loss_fn: ["BCEWithLogitsLoss", "DiceBCELoss"]
   loss_fn: "BCEWithLogitsLoss"
   optimizer: "Adam"
