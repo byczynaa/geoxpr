@@ -19,7 +19,6 @@ class DiceBCELoss(nn.Module):
 
         return self.bce_weight * bce + (1 - self.bce_weight) * dice_loss.mean()
 
-<<<<<<< HEAD
 def get_loss_fn(config):
     loss_name = config["training"]["loss_fn"]
 
@@ -29,5 +28,3 @@ def get_loss_fn(config):
         return DiceBCELoss()
     else:
         raise ValueError(f"Loss '{loss_name}' is not implemented, please choose from functions : {config["training"]["supported_loss_fn"]}")
-=======
->>>>>>> origin
