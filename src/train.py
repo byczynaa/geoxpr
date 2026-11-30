@@ -1,6 +1,8 @@
 import os
 import datetime
 import argparse
+from pathlib import Path, PurePath
+from paths import PROJECT_ROOT, MODEL_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
 
 import matplotlib
 
@@ -16,15 +18,13 @@ from torch.utils.data import DataLoader, Dataset, Subset, random_split
 from torchvision import transforms
 from torchvision.transforms.v2 import PILToTensor, ToPILImage
 
-from configs.config import load_config
+from configs.config import load_config, get_device
 from datasets_custom.tcd_dataset import OAMTCDDataset
 from datasets_custom.stats import get_or_compute_stats
 from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask
 from models.unet import UNet
 from losses import get_loss_fn
-from plot.plots import plot_image
 
-config = load_config()
 
 def training_loop(
         n_epochs, 
@@ -70,13 +70,25 @@ def training_loop(
     torch.save(model.state_dict(), model_path)
 
 
-args = argparse.ArgumentParser(
+parser = argparse.ArgumentParser(
     description="Used to choose the configuration file or " \
     "override the model to train if we want to test another architecture"
 )
 
+parser.add_argument('-m', '--mode')
+parser.add_argument('-c', '--config', default="base.yaml")
+
 def main():
-    device = torch.device(config["training"]["device"])
+    args = parser.parse_args()
+
+    mode = args.mode
+    config_name = args.config
+
+
+    config = load_config(config_name=config_name)
+
+
+    device = torch.device(get_device())
     print(f"Working with device : {device}")
 
     mean, std = get_or_compute_stats(config, split="train", num_samples=500)
@@ -97,11 +109,14 @@ def main():
     #train_subset = Subset(train_dataset, range(min(200, len(train_dataset))))
     #val_subset =  Subset(val_dataset, range(min(40, len(val_dataset))))
 
+    batch_size = config["dataset"]["batch_size"]
+    num_workers = config["dataset"]["num_workers"]
+    
     train_loader = DataLoader(
         train_dataset,
-        batch_size=4,
+        batch_size=batch_size,
         shuffle=True,
-        num_workers=2,
+        num_workers=num_workers,
     )
 
     # train_sub_loader = DataLoader(
@@ -113,9 +128,9 @@ def main():
 
     val_loader = DataLoader(
         val_dataset,
-        batch_size=4,
+        batch_size=batch_size,
         shuffle=True,
-        num_workers=2,
+        num_workers=num_workers,
     )
 
     # val_sub_loader = DataLoader(
@@ -126,8 +141,9 @@ def main():
         # )
 
     supported_models = config["model"]["supported_models"]
+    model_architecture = config["model"]["architecture"]
     model_name = config["model"]["name"]
-    model_path = config["model"]["path"]
+    model_path = PurePath(Path(MODEL_ROOT), Path(model_name))
 
     n_epochs = config["training"]["epochs"]
     lr = config["training"]["learning_rate"]
@@ -145,7 +161,7 @@ def main():
     model = model.to(device)
 
     optimizer = optim.Adam(model.parameters(), lr=lr)
-    loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = get_loss_fn(config)
 
     training_loop(n_epochs, optimizer, model, model_path, loss_fn, train_loader, device)
 

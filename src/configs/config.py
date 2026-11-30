@@ -31,6 +31,9 @@ def deep_merge(base, override, tree=""):
     return fusion
 
 def load_config(config_name="base.yaml", overrides=None):
+    #just making sure that the name of the config contains the extension
+    if ".yaml" not in config_name:
+        config_name = config_name + ".yaml"
 
     with open(BASE_PATH, "r") as base_file:
         base = yaml.safe_load(base_file) 

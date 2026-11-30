@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 
-from dice_loss import DiceBCELoss
+from .dice_loss import DiceBCELoss
 
 def get_loss_fn(config, loss_name=None):
     if not loss_name:

@@ -41,10 +41,7 @@ def main():
     
     mode = args.mode
     config_name = args.config
-    
-    #just making sure that the name of the config contains the extension
-    if ".yaml" not in config_name:
-        config_name = config_name + ".yaml"
+
     config = load_config(config_name=config_name)
 
 

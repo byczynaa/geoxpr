@@ -8,7 +8,7 @@ class DiceBCELoss(nn.Module):
         self.bce_weight = bce_weight
         self.smooth = smooth
 
-    def foward(self, logits, targets):
+    def forward(self, logits, targets):
         bce = F.binary_cross_entropy_with_logits(logits, targets)
 
         probs = torch.sigmoid(logits)

@@ -38,7 +38,8 @@ augmentation:
   p_brightness_contrast: 0.3
 
 model:
-  name: "UNet"
+  architecture: "UNet"
+  name: "model_upgraded.pth"
   in_channels: 3
   out_classes: 1
   features: [32, 64, 128, 256, 512]

@@ -51,8 +51,9 @@ class OAMTCDDataset(Dataset):
              #adding another dimension to attain shape (N, H, W, C) and then converting the tensor to an array
         
         if self.transformGraphic:
-            augmented = self.transformGraphic(image=image)
+            augmented = self.transformGraphic(image=image, mask=mask)
             image = augmented["image"]
+            mask = augmented["mask"]
 
         if self.transformMask:
             mask = self.transformMask(image=mask)
