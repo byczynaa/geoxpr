@@ -14,7 +14,7 @@ from datasets_custom import load_image, build_dataloader, get_image_and_mask_fro
 from datasets_custom.tcd_dataset import OAMTCDDataset
 from transforms.augmentations import transformGeometric, transformMask 
 from models.unet import UNet
-from plot.plots import plot_prediction
+from plot.plots import plot_prediction, compare_prediction
 
 # def save_predictions(architecture: nn.Module, model_path: str, image_path):
 #     model = architecture
@@ -29,10 +29,11 @@ parser = argparse.ArgumentParser(
 )
 
 parser.add_argument('-c', '--config', default="base.yaml")
+parser.add_argument('-cbis', '--config_bis')
 parser.add_argument('-arch', '--architecture')
 parser.add_argument('-mdl', '--model_path')
 parser.add_argument('-if', '--image_path')
-parser.add_argument('-m', '--mode', choices=['evaluate', 'load_images', 'plot_prediction', 'predict'])
+parser.add_argument('-m', '--mode', choices=['evaluate', 'load_images', 'plot_prediction', 'compare_prediction', 'predict'])
 parser.add_argument('-idx', '--indexes')
 
 
@@ -73,6 +74,27 @@ def main():
         elif "folder" in data_attributes:
             print("Plotting from a folder")
 
+    elif mode == "compare_prediction":
+        config_bis_name = args.config_bis
+        config_bis = load_config(config_bis_name)
+
+        data_attributes = config["data"].keys()
+        model_name = config["model"]["name"]
+        model_bis_name = config_bis["model"]["name"] 
+
+        if "dataset" in data_attributes:
+            print("Plotting from a dataset...")
+            indexes = [0, 1, 2]
+
+            dataloader = build_dataloader(config)
+            collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
+
+            architecture = UNet
+            model_path = PurePath(MODEL_ROOT, model_name)
+            model_bis_path = PurePath(MODEL_ROOT, model_bis_name)
+            compare_prediction(config, config_bis, collection)
+         
+
     elif mode == "save_predictions":
         data_attributes = config["data"].keys()        
         if "dataset" in data_attributes:
@@ -93,3 +115,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

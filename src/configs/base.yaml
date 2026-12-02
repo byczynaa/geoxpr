@@ -2,6 +2,8 @@ project:
   name: "tree_canopy_segmentation"
   seed: 42
 
+name: "base"
+
 dataset:
   train: False
   img_size: [256, 256]

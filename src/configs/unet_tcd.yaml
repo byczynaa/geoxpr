@@ -1,3 +1,5 @@
+name: "pilot"
+
 data:
   dataset:
     data_dir: "./data/raw/restor_tcd"
