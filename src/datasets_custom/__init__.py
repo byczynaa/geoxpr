@@ -23,10 +23,15 @@ def build_dataloader(config):
         transformMask=transformMask,
     )
 
+    if config["mode"] == "training":
+        shuffle = config["training"]["shuffle"]
+    elif config["mode"] == "evaluation":
+        shuffle = config["evaluation"]["shuffle"]
+
     dataloader = DataLoader(
         dataset,
         batch_size=config["dataset"]["batch_size"],
-        shuffle=config["dataset"]["shuffle"],
+        shuffle=shuffle,
         num_workers=config["dataset"]["num_workers"],
     )
 

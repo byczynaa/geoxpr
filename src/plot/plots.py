@@ -17,9 +17,9 @@ from models import load_model
 from models.unet import UNet
 from transforms import image_to_tensor, tensor_to_image
 
-def plot_prediction(architecture: nn.Module, model_path: str, collection: tuple):
+def plot_prediction(config, collection: tuple):
     images, has_mask = collection
-    model = load_model(architecture, model_path)
+    model = load_model(config)
     
     cols = 3 if has_mask else 2
     fig, axs = plt.subplots(len(images), cols, squeeze=False)

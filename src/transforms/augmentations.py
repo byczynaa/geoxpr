@@ -15,29 +15,45 @@ def _raw_to_tensor(config):
 
 def transformGeometric(config):
     img_height, img_width = config["dataset"]["img_size"]
+    p_horizontal_flip = config["augmentation"]["p_horizontal_flip"]
     
     return A.Compose([   
             #A.RandomResizedCrop(size=(img_height, img_width)),
             A.RandomCrop(height=img_height, width=img_width),
+            A.HorizontalFlip(p=p_horizontal_flip),     
                    
         ])
 
 def transformGraphic(config):
     p_brightness_contrast = config["augmentation"]["p_brightness_contrast"]
-    p_horizontal_flip = config["augmentation"]["p_horizontal_flip"]
-    mean, std = get_or_compute_stats(config)
+    mean = config["data"].get("mean")
+    std = config["data"].get("std")
+
+    if mean is None or std is None:
+        mean, std = get_or_compute_stats(config)
     
 
     return A.Compose([
-        A.HorizontalFlip(p=p_horizontal_flip),     
         A.RandomBrightnessContrast(p=p_brightness_contrast),
         #A.GaussNoise(std_range=(0.1, 0.2), p=0.2),
         A.Normalize(mean=mean, std=std), #default values (0.485, 0.456, 0.406) and (0.229, 0.224, 0.225)
         A.ToTensorV2(),
     ])
 
+def transformValGeometric(config):
+    img_height, img_width = config["dataset"]["img_size"]
+    return A.Compose([
+        A.CenterCrop(height=img_height, width=img_width),
+    ])
+        
+
+
 def transformEval(config):
-    mean, std = get_or_compute_stats(config)
+    mean = config["data"].get("mean")
+    std = config["data"].get("std")
+    if mean is None or std is None:
+        mean, std = get_or_compute_stats(config)
+
 
     return A.Compose([
         A.Normalize(mean=mean, std=std),

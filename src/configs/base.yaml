@@ -19,7 +19,7 @@ model:
   supported_models: ["UNet", "deeplab"]
   architecture: "UNet"
   folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
-  name: "unet_upgraded.pth"
+  name: "model_upgraded.pth"
   default_name: "unet.pth"
   in_channels: 3
   out_classes: 1
@@ -33,6 +33,8 @@ training:
   weight_decay: 0.0001
 
   supported_loss_fn: ["BCEWithLogitsLoss", "DiceBCELoss"]
+  supported_optimizer: ["Adam"]
+  supported_scheduler: ["CosineAnnealingLR"]
   loss_fn: "BCEWithLogitsLoss"
   optimizer: "Adam"
   scheduler: "CosineAnnealingLR"

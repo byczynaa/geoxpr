@@ -6,8 +6,6 @@ import torch.nn.functional as F
 
 from configs.config import load_config
 
-config = load_config()
-
 class EncoderBlock(nn.Module):
     def __init__(self, in_channels, out_channels):
         super().__init__()
@@ -51,27 +49,28 @@ class UpConv(nn.Module):
         return self.net(x)
      
 class UNet(nn.Module):
-    def __init__(self):
+    def __init__(self, in_channels=3, out_classes=1, features=(16, 32, 64, 128, 256)):
         super().__init__()
-        self.enc1 = EncoderBlock(3, 32)
-        self.enc2 = EncoderBlock(32, 64)
-        self.enc3 = EncoderBlock(64, 128)
-        self.enc4 = EncoderBlock(128, 256)
-        self.enc5 = EncoderBlock(256, 512)
+        f1, f2, f3, f4, f5 = features
+        self.enc1 = EncoderBlock(in_channels, f1)
+        self.enc2 = EncoderBlock(f1, f2)
+        self.enc3 = EncoderBlock(f2, f3)
+        self.enc4 = EncoderBlock(f3, f4)
+        self.enc5 = EncoderBlock(f4, f5)
 
-        self.dec1 = DecoderBlock(64, 32)
-        self.dec2 = DecoderBlock(128, 64)
-        self.dec3 = DecoderBlock(256, 128)
-        self.dec4 = DecoderBlock(512, 256)
+        self.dec1 = DecoderBlock(f2, f1)
+        self.dec2 = DecoderBlock(f3, f2)
+        self.dec3 = DecoderBlock(f4, f3)
+        self.dec4 = DecoderBlock(f5, f4)
 
-        self.upconv1 = UpConv(64, 32)
-        self.upconv2 = UpConv(128, 64)
-        self.upconv3 = UpConv(256, 128)
-        self.upconv4 = UpConv(512, 256)
+        self.upconv1 = UpConv(f2, f1)
+        self.upconv2 = UpConv(f3, f2)
+        self.upconv3 = UpConv(f4, f3)
+        self.upconv4 = UpConv(f5, f4)
 
         self.finalconv = nn.Conv2d(
-            in_channels=32,
-            out_channels=config["model"]["out_classes"],
+            in_channels=f1,
+            out_channels=out_classes,
             kernel_size=1,
         )
 

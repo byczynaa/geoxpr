@@ -44,16 +44,13 @@ class OAMTCDDataset(Dataset):
         # print(f"Image type: {type(image)} and shape: {image.shape}") 
         # print(f"Mask type: {type(mask)} and shape: {mask.shape}") 
 
-
         if self.transformGeometric:
             augmented = self.transformGeometric(image=image, mask=mask)
             image, mask = augmented['image'], augmented['mask']
              #adding another dimension to attain shape (N, H, W, C) and then converting the tensor to an array
         
         if self.transformGraphic:
-            augmented = self.transformGraphic(image=image, mask=mask)
-            image = augmented["image"]
-            mask = augmented["mask"]
+            image = self.transformGraphic(image=image)["image"]
 
         if self.transformMask:
             mask = self.transformMask(image=mask)

@@ -56,7 +56,9 @@ def main():
 
 
     elif mode == "plot_prediction":
-        data_attributes = config["data"].keys()        
+        data_attributes = config["data"].keys()
+        model_name = config["model"]["name"]
+
         if "dataset" in data_attributes:
             print("Plotting from a dataset...")
             indexes = [0, 1, 2]
@@ -65,8 +67,8 @@ def main():
             collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
 
             architecture = UNet
-            model_path = PurePath(MODEL_ROOT, "unet02.pth")
-            plot_prediction(architecture, model_path, collection)
+            model_path = PurePath(MODEL_ROOT, model_name)
+            plot_prediction(config, collection)
 
         elif "folder" in data_attributes:
             print("Plotting from a folder")

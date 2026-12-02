@@ -15,8 +15,22 @@ augmentation:
   p_brightness_contrast: 0.3
 
 model:
-  name: "UNet"
+  architecture: "UNet"
+  name: "unet02.pth"
+
   in_channels: 3
   out_classes: 1
   features: [32, 64, 128, 256, 512]
 
+mode: "evaluation"
+
+training:
+  train: False
+  device: "cuda"
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+
+evaluation:
+  shuffle: False
