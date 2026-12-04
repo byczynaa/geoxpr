@@ -42,7 +42,7 @@ class UpConv(nn.Module):
     def __init__(self, in_channels, out_channels):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Upsample(scale_factor=2),
+            nn.Upsample(scale_factor=2, mode="bilinear"),
             nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),
         )
     def forward(self, x):

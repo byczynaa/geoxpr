@@ -1,0 +1,64 @@
+#Updates regarding the first training "unet02.pth"
+#
+#1. learning rate: 0.01 -> 3e-4 (lr was far too high for the Adam Optimizer, preventing the capture of texture and spatial context)
+#
+#2. image size:  256 -> 512 (256 was too zoomed in for the model to distinguish grass from the canopy)
+#
+#3. train_loader size: 200 -> 1000+  (obviously, if homogeous, the bigger the training dataset the better)
+#
+#4. loss function: adding a Dice Loss to the Binary Cross Entropy Loss (BCEWithLogitsLoss optimizes each pixel independently, whereas the Dice Loss optimizes the global overlap) 
+#
+#
+#
+name: "upgraded"
+
+data:
+  dataset:
+    data_dir: "./data/raw/restor_tcd"
+    dataset_name: "restor/tcd"
+    has_mask: True
+    data_type: dict
+    data_keys: {"image":"image", "mask":"annotation"} 
+    #here the syntax is ambiguous: if the data is a dictionary, the values
+    #of the data_keys are the keys, if the data is a list/tuple, the values
+    #are the indexes corresponding to the image and mask
+  
+dataset:
+  train: True
+  img_size: [512, 512]
+  batch_size: 4
+  shuffle: True
+  num_workers: 1
+  train_split: 0.8
+
+
+augmentation:
+  transform_geometric: "transformGeometric_D4"
+  transform_graphic: "transformGraphic" 
+  transform_mask: "transformMask"
+
+  crop_size: 256
+  p_horizontal_flip: 0.5
+  p_brightness_contrast: 0.3
+
+model:
+  architecture: "UNet"
+  folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
+  name: "model_upgraded.pth"
+  in_channels: 3
+  out_classes: 1
+  features: [16, 32, 64, 128, 256]
+
+mode: evaluation
+
+training:
+  epochs: 30
+  learning_rate: 3e-4
+  weight_decay: 0.0001
+  loss_fn: "DiceBCELoss"
+  optimizer: "Adam"
+  scheduler: "CosineAnnealingLR"
+
+
+evaluation:
+  shuffle: False

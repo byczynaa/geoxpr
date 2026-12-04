@@ -1,0 +1,30 @@
+Training 1: 
+
+Training 2: 01/12/2026
+
+    config:  unet_tcd_upgraded.yaml
+        
+    upgrades: 
+        1. implementation of "manage_temp.py" to ensure the cooling of the computer
+        2. simplification of the architecture and the training:
+            -features [16, 32, 64, 128, 256]
+            -batch_size 4, num_workers 1
+
+Training 3: 03/12/2026
+    config: unet_tcd_upgraded2.yaml
+
+    upgrades: 
+        1. adaptation of the performance mode with LenovoLegionLinux
+        2. new tranformations:
+            -
+
+        3. updates on the architecture: 
+            -features back at [32, 64, 128, 256, 512]
+            -bilinear upsampling 
+                -> computes a linear distance-weighted average if the 4 nearest pixels
+                -> the mode nearest consist in a simple duplication of the nearest pixel 
+
+    
+    ideas of improvment:
+        1. the theoretically perfect filter for reconstructing a discrete image is Lanczos-3
+        
