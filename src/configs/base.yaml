@@ -20,7 +20,7 @@ augmentation:
 model:
   supported_models: ["UNet", "deeplab"]
   architecture: "UNet"
-  folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
+  folder_path: "data/weights"
   name: "model_upgraded.pth"
   default_name: "unet.pth"
   in_channels: 3

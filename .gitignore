@@ -1,4 +1,4 @@
 .vscode/
 docu/
 src/__pycache__/
-src/models/*.pth
+data/weights/*.pth

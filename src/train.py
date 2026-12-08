@@ -3,7 +3,7 @@ import time
 import datetime
 import argparse
 from pathlib import Path, PurePath
-from paths import PROJECT_ROOT, MODEL_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
+from paths import PROJECT_ROOT, MODEL_ROOT, WEIGHTS_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
 
 import matplotlib
 
@@ -24,6 +24,7 @@ from configs.config import load_config, get_device
 from datasets_custom.tcd_dataset import OAMTCDDataset
 from datasets_custom.stats import get_or_compute_stats
 from transforms.augmentations import _raw_to_tensor, transformGeometric, transformGraphic, transformMask, transformValGeometric, transformEval
+from models import get_weights_path
 from models.unet import UNet
 from losses import get_loss_fn
 
@@ -75,6 +76,7 @@ def training_loop(
             loss_train/len(train_loader),
             epoch_duration))
 
+    Path(model_path).parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), model_path)
 
 
@@ -153,8 +155,7 @@ def main():
 
     supported_models = [arch.lower() for arch in config["model"]["supported_models"]]
     model_architecture = config["model"]["architecture"].lower()
-    model_name = config["model"]["name"]
-    model_path = PurePath(Path(MODEL_ROOT), Path(model_name))
+    model_path = get_weights_path(config)
     in_channels = config["model"]["in_channels"]
     out_classes = config["model"]["out_classes"]
     features = config["model"]["features"]

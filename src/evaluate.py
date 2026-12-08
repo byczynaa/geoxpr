@@ -7,7 +7,7 @@ import torch.nn as nn
 
 import datasets
 
-from paths import PROJECT_ROOT, MODEL_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
+from paths import PROJECT_ROOT, MODEL_ROOT, WEIGHTS_ROOT, IMAGE_ROOT, OUTPUTS_ROOT
 from configs.config import load_config
 from datasets import load_dataset
 from datasets_custom import load_image, build_dataloader, get_image_and_mask_from_dataloader
@@ -68,7 +68,7 @@ def main():
             collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
 
             architecture = UNet
-            model_path = PurePath(MODEL_ROOT, model_name)
+            model_path = WEIGHTS_ROOT / model_name
             plot_prediction(config, collection)
 
         elif "folder" in data_attributes:
@@ -90,8 +90,8 @@ def main():
             collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
 
             architecture = UNet
-            model_path = PurePath(MODEL_ROOT, model_name)
-            model_bis_path = PurePath(MODEL_ROOT, model_bis_name)
+            model_path = WEIGHTS_ROOT / model_name
+            model_bis_path = WEIGHTS_ROOT / model_bis_name
             compare_prediction(config, config_bis, collection)
          
 
@@ -105,7 +105,7 @@ def main():
             collection =  get_image_and_mask_from_dataloader(config, dataloader, indexes)
 
             architecture = UNet
-            model_path = PurePath(MODEL_ROOT, "unet02.pth")
+            model_path = WEIGHTS_ROOT / "unet02.pth"
             plot_prediction(architecture, model_path, collection)
 
         elif "folder" in data_attributes:

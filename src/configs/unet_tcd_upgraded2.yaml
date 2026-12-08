@@ -43,7 +43,7 @@ augmentation:
 
 model:
   architecture: "UNet"
-  folder_path: "/home/byczynaa/Documents/geoxpr/src/models"
+  folder_path: "data/weights"
   name: "model_upgraded.pth"
   in_channels: 3
   out_classes: 1

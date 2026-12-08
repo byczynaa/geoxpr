@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 
 from PIL import Image
 
-from paths import PROJECT_ROOT, IMAGE_ROOT, OUTPUTS_ROOT, MODEL_ROOT
+from paths import PROJECT_ROOT, IMAGE_ROOT, OUTPUTS_ROOT, WEIGHTS_ROOT
 from models import load_model
 from models.unet import UNet
 from transforms import image_to_tensor, tensor_to_image
