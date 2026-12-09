@@ -10,11 +10,13 @@ class MaskRCNN(nn.Module):
         self.backbone_weights = backbone_weights
 
         convnext = convnext_small(weights=self.backbone_weights)
+        self.backbone = convnext
         #in the backbone: 
         # even indices correspond to the steam and the downsampling
-        #
+        # odd indices correspond to the four stage of ConvNeXt
+
+
         
-        self.backbone = convnext
 
     
     def show_features(self):
