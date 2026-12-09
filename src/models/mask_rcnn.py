@@ -1,21 +1,29 @@
 import torch
 import torch.nn as nn
 from torchvision.models import convnext_small, ConvNeXt_Small_Weights, ConvNeXt 
-from torchvision.models.feature_extraction import create_feature_extractor
+from torchvision.models.feature_extraction import create_feature_extractor, get_graph_node_names
 
 class MaskRCNN(nn.Module):
-    def __init__(self, backbone_weights=ConvNeXt_Small_Weights.DEFAULT):
+    def __init__(self, backbone_weights):
         super().__init__()
+
         self.backbone_weights = backbone_weights
 
-    def _init_modules(self):
-        self.backbone = convnext_small()
-        #convnext = convnext_small(self.backbone_weights)
+        convnext = convnext_small(self.backbone_weights)
+        self.backbone = convnext
 
-        #self.backbone = convnext
-    def get_attributes(self):
-        return vars(self.backbone)
+    
+    def show_features(self):
+        print(self.backbone.features[3])
+    
+    def get_backbone_node_names(self):
+        print(get_graph_node_names(self.backbone))
 
-model = MaskRCNN()
-model._init_modules()
-print(model.get_attributes())
+    def forward(self, x):
+        out = self.backbone(x)
+        return out
+
+
+model = MaskRCNN(backbone_weights=ConvNeXt_Small_Weights.DEFAULT)
+#model.show_features()
+model.get_backbone_node_names()
