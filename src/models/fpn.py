@@ -5,7 +5,5 @@ import torch.nn as nn
 
 
 class FPN(nn.Module):
-    def __init__(self, classes):
+    def __init__(self, features=[96, 192, 384, 768], out_channels=256):
         super().__init__()
-        self.classes = classes
-        self.n_classes = len(classes)

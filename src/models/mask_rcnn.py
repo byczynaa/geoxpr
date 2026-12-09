@@ -9,7 +9,11 @@ class MaskRCNN(nn.Module):
 
         self.backbone_weights = backbone_weights
 
-        convnext = convnext_small(self.backbone_weights)
+        convnext = convnext_small(weights=self.backbone_weights)
+        #in the backbone: 
+        # even indices correspond to the steam and the downsampling
+        #
+        
         self.backbone = convnext
 
     
