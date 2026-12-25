@@ -4,7 +4,7 @@ import torch.nn.functional as F
 from torchvision.models import convnext_small, ConvNeXt_Small_Weights, ConvNeXt 
 from torchvision.models.feature_extraction import create_feature_extractor, get_graph_node_names
 
-from models.fpn import FPN 
+from .fpn import FPN
 
 class MaskRCNN(nn.Module):
     def __init__(self, backbone_weights):
