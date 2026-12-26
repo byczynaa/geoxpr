@@ -20,7 +20,7 @@ class RoIAlign(nn.Module):
         device = feature_map.device
         fm_h, fm_w = feature_map.shape[-2:]
         output_h, output_w = self.output_size
-        output = torch.zeros(size=(feature_map.shape[0], feature_map.shape[1], output_h, output_w), dtype=feature_map.dtype, device=device) #output's shape: (B, C, H_out, W_out)
+        output = torch.zeros(size=(regions.shape[0], feature_map.shape[1], output_h, output_w), dtype=feature_map.dtype, device=device) #output's shape: (N, C, H_out, W_out)
 
         #Making sure regions is not empty
         if regions.shape[0] == 0:
@@ -73,12 +73,11 @@ class RoIAlign(nn.Module):
                 continue
 
             grid_b = grid_norm[mask]
-            print(grid_b.shape[-1])
-            fm_b = feature_map[b:b+1].expand(grid_b.shape[-1], -1, -1, -1)
+            fm_b = feature_map[b:b+1].expand(grid_b.shape[0], -1, -1, -1)
 
             #Extracting the regions of interest from the grid
-            extracted_regions = F.grid_sample(input=fm_b, grid=grid_b, mode="bilinear", padding_mode="zeros", align_corners=False)
+            extracted_regions = F.grid_sample(input=fm_b, grid=grid_b, mode="bilinear", padding_mode="border", align_corners=False)
 
-            output[b] = F.avg_pool2d(extracted_regions, kernel_size=self.sampling_ratio, stride=self.sampling_ratio)
+            output[mask] = F.avg_pool2d(extracted_regions, kernel_size=self.sampling_ratio, stride=self.sampling_ratio)
 
         return output

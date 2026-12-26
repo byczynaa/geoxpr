@@ -1,0 +1,11 @@
+torch
+torchvision
+numpy
+pyyaml
+matplotlib
+datasets
+albumentations
+rasterio
+geopandas
+opencv-python
+segmentation-models-pytorch

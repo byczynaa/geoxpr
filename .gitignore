@@ -1,4 +1,9 @@
 .vscode/
+.DS_Store
 docu/
-src/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.save
+*.deb
 data/weights/*.pth
+src/models/*.pth
